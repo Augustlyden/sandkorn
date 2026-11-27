@@ -11,8 +11,24 @@
     --font-primary--weight: {{ settings.type_primary_font.weight }};
     --page-width: {{ settings.max_page_width }};
     --page-margin: {{ settings.min_page_margin }}px;
-    --color-background: {{ settings.background_color }};
     --color-foreground: {{ settings.foreground_color }};
     --style-border-radius-inputs: {{ settings.input_corner_radius }}px;
+    --color-bg:     {{ settings.color_bg }};
+    --color-text:   {{ settings.color_text }};
+    --color-button: {{ settings.color_button }};
+    --font-heading: '{{ settings.font_heading }}', serif;
+    --font-body:    '{{ settings.font_body }}', sans-serif;
+  }
+
+  .theme-summer {
+    --color-light:  {{ settings.summer_light }}; 
+    --color-mid:    {{ settings.summer_mid }}; 
+    --color-accent: {{ settings.summer_accent }}; 
+  }
+
+  .theme-winter {
+    --color-light:  {{ settings.winter_light }}; 
+    --color-mid:    {{ settings.winter_mid }}; 
+    --color-accent: {{ settings.winter_accent }}; 
   }
 {% endstyle %}

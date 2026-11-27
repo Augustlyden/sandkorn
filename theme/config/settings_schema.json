@@ -8,6 +8,32 @@
     "theme_support_url": "https://support.shopify.com/"
   },
   {
+    "name": "Sandkorn colors",
+    "settings": [
+      { "type": "header", "content": "Base" },
+      { "type": "color", "id": "color_bg",     "label": "Background", "default": "#FBF7F0" },
+      { "type": "color", "id": "color_text",   "label": "Text",       "default": "#2B2B2B" },
+      { "type": "color", "id": "color_button", "label": "Buttons",    "default": "#1F3A4D" },
+
+      { "type": "header", "content": "Summer" },
+      { "type": "color", "id": "summer_light",  "label": "Summer light",  "default": "#F3E3C8" },
+      { "type": "color", "id": "summer_mid",    "label": "Summer mid",    "default": "#E8C99B" },
+      { "type": "color", "id": "summer_accent", "label": "Summer accent", "default": "#E58A4B" },
+
+      { "type": "header", "content": "Winter" },
+      { "type": "color", "id": "winter_light",  "label": "Winter light",  "default": "#E4F0F8" },
+      { "type": "color", "id": "winter_mid",    "label": "Winter mid",    "default": "#BFDCEE" },
+      { "type": "color", "id": "winter_accent", "label": "Winter accent", "default": "#5FA3D0" }
+    ]
+  },
+  {
+    "name": "Sandkorn typography",
+    "settings": [
+      { "type": "text", "id": "font_heading", "label": "Heading font (Google Fonts name)", "default": "Special Elite" },
+      { "type": "text", "id": "font_body",    "label": "Body font (Google Fonts name)",    "default": "Inter" }
+    ]
+  },
+  {
     "name": "t:general.typography",
     "settings": [
       {
@@ -19,7 +45,7 @@
         "id": "type_primary_font",
         "default": "work_sans_n4",
         "label": "t:general.primary"
-      },
+      }
     ]
   },
   {
