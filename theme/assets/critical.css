@@ -11,6 +11,13 @@ body {
   flex-direction: column;
   margin: 0;
   min-height: 100svh;
+  font-family: var(--font-body);
+  color: var(--color-text);
+}
+
+h1, h2 {
+  font-family: var(--font-heading);
+  color: var(--color-text);
 }
 
 html:has(dialog[scroll-lock][open], details[scroll-lock][open]) {
@@ -35,12 +42,12 @@ select {
 }
 
 select {
-  background-color: var(--color-background);
+  background-color: var(--color-bg);
   color: currentcolor;
 }
 
 dialog {
-  background-color: var(--color-background);
+  background-color: var(--color-bg);
   color: var(--color-foreground);
 }
 
@@ -74,7 +81,7 @@ p:empty {
 /** Theme styles below */
 body {
   font-family: var(--font-primary--family);
-  background-color: var(--color-background);
+  background-color: var(--color-bg);
   color: var(--color-foreground);
 }
 
