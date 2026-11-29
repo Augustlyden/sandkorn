@@ -27,13 +27,6 @@
     ]
   },
   {
-    "name": "Sandkorn typography",
-    "settings": [
-      { "type": "text", "id": "font_heading", "label": "Heading font (Google Fonts name)", "default": "Special Elite" },
-      { "type": "text", "id": "font_body",    "label": "Body font (Google Fonts name)",    "default": "Inter" }
-    ]
-  },
-  {
     "name": "t:general.typography",
     "settings": [
       {
