@@ -13,7 +13,25 @@
     {{ content_for_header }}
   </head>
 
-  <body>
+  {% liquid
+    assign palette = ''
+
+    if template.name == 'collection'
+      if collection.handle == 'summer'
+        assign palette = 'theme-summer'
+      elsif collection.handle == 'winter'
+        assign palette = 'theme-winter'
+      endif
+    elsif template.name == 'product'
+      if product.tags contains 'summer'
+        assign palette = 'theme-summer'
+      elsif product.tags contains 'winter'
+        assign palette = 'theme-winter'
+      endif
+    endif
+  %}
+
+  <body class="{{ palette }}">
     {% sections 'header-group' %}
 
     {{ content_for_layout }}
