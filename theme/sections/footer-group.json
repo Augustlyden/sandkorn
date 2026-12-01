@@ -12,7 +12,7 @@
   "name": "t:general.footer",
   "sections": {
     "footer": {
-      "type": "footer",
+      "type": "sandkorn-footer",
       "settings": {
         "menu": "",
         "show_payment_icons": true

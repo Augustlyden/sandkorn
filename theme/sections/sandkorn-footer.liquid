@@ -1,0 +1,101 @@
+<footer class="sk-footer">
+  <div class="sk-footer__inner">
+
+    <div class="sk-footer__column">
+      <p class="sk-footer__brand">{{ shop.name }}</p>
+      <p>{{ section.settings.tagline }}</p>
+    </div>
+
+    <nav class="sk-footer__column" aria-label="Footer">
+      {% for link in section.settings.menu.links %}
+        <a href="{{ link.url }}">{{ link.title }}</a>
+      {% endfor %}
+    </nav>
+
+    <div class="sk-footer__column">
+      <p>{{ section.settings.newsletter_text }}</p>
+      {% form 'customer', class: 'sk-footer__form' %}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <input type="email" name="contact[email]" placeholder="Email" required aria-label="Email">
+        <button type="submit">Sign up</button>
+        {% if form.posted_successfully? %}
+          <p>Thanks for signing up!</p>
+        {% endif %}
+      {% endform %}
+    </div>
+
+  </div>
+
+  <p class="sk-footer__copy">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
+</footer>
+
+{% stylesheet %}
+  .sk-footer {
+    margin-top: 4rem;
+    padding: 3rem var(--page-margin) 1.5rem;
+    background: var(--color-light, var(--color-bg));
+    color: var(--color-text);
+    box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.1);
+  }
+  .sk-footer__inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    max-width: var(--page-width);
+    margin: 0 auto;
+  }
+  .sk-footer__column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .sk-footer__column p {
+    margin: 0;
+  }
+  .sk-footer__brand {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+  }
+  .sk-footer a {
+    color: inherit;
+  }
+  .sk-footer__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .sk-footer__form input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem;
+    border: 1px solid currentColor;
+    border-radius: var(--style-border-radius-inputs);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .sk-footer__form button {
+    padding: 0.6rem 1.2rem;
+    border: 0;
+    border-radius: var(--style-border-radius-inputs);
+    background: var(--color-button);
+    color: var(--color-bg);
+    cursor: pointer;
+  }
+  .sk-footer__copy {
+    max-width: var(--page-width);
+    margin: 2rem auto 0;
+    font-size: 0.85rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Sandkorn footer",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    { "type": "text", "id": "tagline", "label": "Tagline", "default": "Gear for sand and snow." },
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" },
+    { "type": "text", "id": "newsletter_text", "label": "Newsletter text", "default": "Get news about new gear and sales." }
+  ]
+}
+{% endschema %}
