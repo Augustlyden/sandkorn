@@ -12,7 +12,7 @@
   "name": "t:general.header",
   "sections": {
     "header": {
-      "type": "header",
+      "type": "sandkorn-header",
       "settings": {}
     }
   },

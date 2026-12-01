@@ -1,0 +1,94 @@
+<header class="sk-header">
+  <div class="sk-header__inner">
+    <a class="sk-header__logo" href="{{ routes.root_url }}">
+      {% if section.settings.logo != blank %}
+        {{ section.settings.logo | image_url: width: 300 | image_tag: height: 40, alt: shop.name }}
+      {% else %}
+        {{ shop.name }}
+      {% endif %}
+    </a>
+
+    <nav class="sk-header__nav" aria-label="Main">
+      {%  for link in section.settings.menu.links %}
+        <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>
+          {{ link.title }}
+        </a>
+      {% endfor %}
+    </nav>
+
+    <div class="sk-header_actions">
+      <a href="{{ routes.search_url }}">Search</a>
+      <a href="{{ routes.cart_url }}">Cart ({{ cart.item_count }})</a>
+    </div>
+
+  </div>
+</header>
+
+{% stylesheet %}
+
+  .sk-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--color-light) var(--color-bg);
+    color: var(--color-text);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  .sk-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 1rem var(--page-margin);
+    gap: 0.75rem 2rem;
+    max-width: var(--page-width);
+  }
+
+  .sk-header__logo {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .sk-header__nav,
+  .sk-header__actions {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .sk-header a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .sk-header__nav a:hover,
+  .sk-header__actions a:hover,
+  .sk-header a[aria-current='page'] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  
+  @media (max-width: 749px) {
+    .sk-header__nav {
+      order: 3;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+  }
+
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Sandkorn header",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo (optional)" },
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" }
+  ]
+}
+{% endschema %}
