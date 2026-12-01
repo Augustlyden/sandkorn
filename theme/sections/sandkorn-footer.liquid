@@ -23,10 +23,10 @@
         {% endif %}
       {% endform %}
     </div>
+    <p class="sk-footer__copy">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
 
   </div>
 
-  <p class="sk-footer__copy">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
 </footer>
 
 {% stylesheet %}
@@ -39,7 +39,7 @@
   }
   .sk-footer__inner {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
     gap: 2rem;
     max-width: var(--page-width);
     margin: 0 auto;
@@ -48,6 +48,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    min-width: 0;
   }
   .sk-footer__column p {
     margin: 0;
@@ -64,8 +65,13 @@
     flex-wrap: wrap;
     gap: 0.5rem;
   }
+  .sk-footer__form input,
+  .sk-footer__form button {
+    box-sizing: border-box;
+  }
   .sk-footer__form input {
-    flex: 1;
+    flex: 1 1 12rem;
+    width: 100%;
     min-width: 0;
     padding: 0.6rem;
     border: 1px solid currentColor;

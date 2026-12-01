@@ -2,19 +2,6 @@
 {% assign winter = section.settings.winter_collection %}
 
 <section class="sk-hero">
-  <a class="sk-hero__panel theme-summer" href="{{ summer.url | default: '/collections/all' }}">
-    {% if section.settings.summer_image != blank %}
-      {{ section.settings.summer_image
-        | image_url: width: 1600 
-        | image_tag: loading: 'eager', sizes: '(min-width: 750px) 50vw, 100vw', class: 'sk-hero__image' }}
-    {% endif %}
-    <div class="sk-hero__content">
-      <h2 class="sk-hero__title">{{ section.settings.summer_heading }}</h2>
-      <p class="sk-hero__text">{{ section.settings.summer_text }}</p>
-      <span class="sk-hero__button">{{ section.settings.button_label }}</span>
-    </div>
-  </a>
-
   <a class="sk-hero__panel theme-winter" href="{{ winter.url | default: '/collections/all' }}">
     {% if section.settings.winter_image != blank %}
       {{ section.settings.winter_image
@@ -24,6 +11,19 @@
     <div class="sk-hero__content">
       <h2 class="sk-hero__title">{{ section.settings.winter_heading }}</h2>
       <p class="sk-hero__text">{{ section.settings.winter_text }}</p>
+      <span class="sk-hero__button">{{ section.settings.button_label }}</span>
+    </div>
+  </a>
+  
+  <a class="sk-hero__panel theme-summer" href="{{ summer.url | default: '/collections/all' }}">
+    {% if section.settings.summer_image != blank %}
+      {{ section.settings.summer_image
+        | image_url: width: 1600 
+        | image_tag: loading: 'eager', sizes: '(min-width: 750px) 50vw, 100vw', class: 'sk-hero__image' }}
+    {% endif %}
+    <div class="sk-hero__content">
+      <h2 class="sk-hero__title">{{ section.settings.summer_heading }}</h2>
+      <p class="sk-hero__text">{{ section.settings.summer_text }}</p>
       <span class="sk-hero__button">{{ section.settings.button_label }}</span>
     </div>
   </a>
