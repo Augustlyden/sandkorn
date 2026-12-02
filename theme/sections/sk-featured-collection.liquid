@@ -3,29 +3,10 @@
 {% if selected != blank %}
   <section class="sk-featured theme-{{ section.settings.palette }}">
     <div class="sk-featured__inner">
-
+      <h2 class="sk-featured__heading">{{ section.settings.heading }}</h2>
       <div class="sk-featured__grid">
         {% for product in selected.products limit: section.settings.products_to_show %}
-          <a class="sk-card" href="{{ product.url }}">
-
-            {% if product.featured_image %}
-              {{ product.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', class: 'sk-card__image' }}
-            {% endif %}
-
-            {% if product.compare_at_price > product.price %}
-              <span class="sk-card__badge">Sale</span>
-            {% endif %}
-
-            <div class="sk-card__body">
-              <h3 class="sk-card__title">{{ product.title }}</h3>
-              <p class="sk-card__price">
-                {{ product.price | money }}
-                {% if product.compare_at_price > product.price %}
-                  <s>{{ product.compare_at_price | money }}</s>
-                {% endif %}
-              </p>
-            </div>
-          </a>
+          {% render 'sk-card', product: product %}
         {% endfor %}
       </div>
     </div>
@@ -49,47 +30,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 1.5rem;
-  }
-  .sk-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: var(--color-bg);
-    border-radius: 8px;
-    color: var(--color-text);
-    text-decoration: none;
-  }
-  .sk-card__image {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: 4px;
-    background: var(--color-mid);
-  }
-  .sk-card__badge {
-    position: absolute;
-    top: 1.5rem;
-    left: 1.5rem;
-    padding: 0.2rem 0.6rem;
-    background: var(--color-accent);
-    color: var(--color-bg);
-    border-radius: 4px;
-    font-size: 0.8rem;
-  }
-  .sk-card__body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-  .sk-card__title,
-  .sk-card__price {
-    margin: 0;
-  }
-  .sk-card__title {
-    font-size: 1rem;
   }
 {% endstylesheet %}
 
