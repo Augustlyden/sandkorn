@@ -1,0 +1,91 @@
+<h1>{{ collection.title }}</h1>
+<h3>{{ collection.description }}</h3>
+
+{% if collection.products.size > 0 %}
+  {% paginate collection.products by section.settings.products_per_page %}
+    <section class="sk-collection">
+      <div class="sk-collection-products">
+        {% for product in collection.products %}
+          {% render 'sk-card', product: product %}
+        {% endfor %}
+      </div>
+    </section>
+
+    {% if paginate.pages > 1 %}
+      <nav class="sk-pagination" aria-label="Pagination">
+        {{ paginate | default_pagination }}
+      </nav>
+    {% endif %}
+  {% endpaginate %}
+{% else %}
+  <section class="sk-collection">
+    <p>No products in this collection.</p>
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .sk-collection {
+    max-width: var(--page-width); 
+    margin: 0 auto; 
+    padding: 2rem var(--page-margin);
+  }
+
+  .sk-collection-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .sk-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .sk-pagination span {
+    display: inline-block;
+  }
+
+  .sk-pagination a,
+  .sk-pagination .current {
+    display: block;
+    min-width: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    text-align: center;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .sk-pagination a:hover {
+    background: var(--color-mid);
+  }
+
+  .sk-pagination .current {
+    background: var(--color-button);
+    color: var(--color-bg);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Sk collection",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 4,
+      "max": 24,
+      "step": 4,
+      "default": 12
+    }
+  ],
+  "presets": [
+    { "name": "Sk collection" }
+  ]
+}
+{% endschema %}
