@@ -1,0 +1,65 @@
+<div class="sk-search">
+  <form action="{{ routes.search_url }}" method="get" role="search">
+    <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search products" aria-label="Search">
+    <input type="hidden" name="type" value="product">
+    <button type="submit" class="sk-button">Search</button>
+  </form>
+</div>
+{% if search.performed %}
+  <section class="sk-collection">
+    {% if search.results_count == 0 %}
+      <p>No results for "{{ search.terms | escape }}".</p>
+    {% else %}
+      <p class="sk-results">{{ search.results_count }} results for "{{ search.terms | escape }}"</p>
+
+      {% paginate search.results by 12 %}
+        <div class="sk-grid">
+          {% for result in search.results %}
+            {% render 'sk-card', product: result %}
+          {% endfor %}
+        </div>
+
+        {% if paginate.pages > 1 %}
+          <nav class="sk-pagination" aria-label="Pagination">
+            {{ paginate | default_pagination }}
+          </nav>
+        {% endif %}
+      {% endpaginate %}
+    {% endif %}
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .sk-search {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: var(--page-margin);
+  }
+
+  .sk-search form {
+    display: flex;  
+    gap: 0.5rem;
+  }
+
+  .sk-search input[type="search"] {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem;
+    border: 1px solid var(--color-mid);
+    border-radius: var(--style-border-radius-inputs);
+    background: white;
+    color: var(--color-text);
+  }
+
+  .sk-results {
+    padding: 0 var(--page-margin);
+    margin: 0 0 1.5rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Sk search",
+  "settings": []
+}
+{% endschema %}
