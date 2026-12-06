@@ -4,7 +4,7 @@
   <section class="sk-featured theme-{{ section.settings.palette }}">
     <div class="sk-featured__inner">
       <h2 class="sk-featured__heading">{{ section.settings.heading }}</h2>
-      <div class="sk-featured__grid">
+      <div class="sk-grid">
         {% for product in selected.products limit: section.settings.products_to_show %}
           {% render 'sk-card', product: product %}
         {% endfor %}
@@ -25,11 +25,6 @@
   .sk-featured__heading {
     margin: 0 0 2rem;
     color: var(--color-text);
-  }
-  .sk-featured__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 1.5rem;
   }
 {% endstylesheet %}
 

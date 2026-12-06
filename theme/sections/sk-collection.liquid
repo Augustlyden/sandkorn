@@ -3,7 +3,7 @@
     <section class="sk-collection">
       <h1 class="sk-collection-title">{{ collection.title }}</h1>
       <h3 class="sk-collection-description">{{ collection.description }}</h3>
-      <div class="sk-collection-products">
+      <div class="sk-grid">
         {% for product in collection.products %}
           {% render 'sk-card', product: product %}
         {% endfor %}
@@ -32,12 +32,6 @@
     max-width: var(--page-width); 
     margin: 0 auto; 
     padding: 2rem var(--page-margin);
-  }
-
-  .sk-collection-products {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 1.5rem;
   }
 
   .sk-pagination {
