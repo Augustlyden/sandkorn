@@ -139,3 +139,38 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 1.5rem;
 }
+
+.sk-collection {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 2rem var(--page-margin);
+}
+
+.sk-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 2.5rem;
+}
+
+.sk-pagination span {
+  display: inline-block;
+}
+
+.sk-pagination a,
+.sk-pagination .current {
+  display: block;
+  min-width: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  text-align: center;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.sk-pagination .current {
+  background: var(--color-button);
+  color: var(--color-bg);
+}
