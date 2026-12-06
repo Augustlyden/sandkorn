@@ -9,12 +9,36 @@
  */
 {
   "sections": {
-    "main": {
-      "type": "hello-world",
-      "settings": {}
-    }
+    "hero": {
+      "type": "sk-season-hero",
+      "settings": {
+        "summer_collection": "summer",
+        "winter_collection": "winter",
+        "summer_heading": "Summer",
+        "winter_heading": "Winter",
+        "button_label": "Shop now"
+      }
+    },
+    "featured_summer": {
+      "type": "sk-featured-collection",
+      "settings": {
+        "heading": "Summer picks",
+        "collection": "summer",
+        "palette": "summer"
+      }
+    },
+    "featured_winter": {
+      "type": "sk-featured-collection",
+      "settings": {
+        "heading": "Winter picks",
+        "collection": "winter",
+        "palette": "winter"
+      }
+    },
   },
   "order": [
-    "main"
+    "hero",
+    "featured_summer",
+    "featured_winter"
   ]
 }

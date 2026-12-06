@@ -1,9 +1,8 @@
-<h1>{{ collection.title }}</h1>
-<h3>{{ collection.description }}</h3>
-
 {% if collection.products.size > 0 %}
   {% paginate collection.products by section.settings.products_per_page %}
     <section class="sk-collection">
+      <h1 class="sk-collection-title">{{ collection.title }}</h1>
+      <h3 class="sk-collection-description">{{ collection.description }}</h3>
       <div class="sk-collection-products">
         {% for product in collection.products %}
           {% render 'sk-card', product: product %}
@@ -24,6 +23,11 @@
 {% endif %}
 
 {% stylesheet %}
+  .sk-collection-title,
+  .sk-collection-description {
+    margin: 0 0 1rem;
+  }
+
   .sk-collection {
     max-width: var(--page-width); 
     margin: 0 auto; 

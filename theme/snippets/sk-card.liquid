@@ -1,4 +1,13 @@
-<a class="sk-card" href="{{ product.url }}">
+{% liquid
+  assign card_palette = ''
+  if product.tags contains 'winter'
+    assign card_palette = 'theme-winter'
+  elsif product.tags contains 'summer'
+    assign card_palette = 'theme-summer'
+  endif
+%}
+
+<a class="sk-card {{ card_palette }}" href="{{ product.url }}">
 
   {% if product.featured_image %}
     {{ product.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', class: 'sk-card__image' }}
