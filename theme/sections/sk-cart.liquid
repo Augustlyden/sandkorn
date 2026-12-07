@@ -1,0 +1,175 @@
+<section class="sk-cart">
+  <h1>Cart</h1>
+
+  {% if cart.item_count == 0 %}
+    <div class="sk-cart__empty">
+      <p>Your cart is empty.</p>
+      <a href="{{ routes.all_products_collection_url }}" class="sk-button">View products</a>
+    </div>
+
+  {% else %}
+    <form action="{{ routes.cart_url }}" method="post" class="sk-cart__form">
+      <table class="sk-cart__table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th class="sk-cart__price">Price</th>
+            <th>Quantity</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in cart.items %}
+            <tr>
+              <td>
+                <div class="sk-cart__product">
+                  {% if item.image %}
+                    <a href="{{ item.url }}">
+                      {{ item.image | image_url: width: 200 | image_tag: loading: 'lazy', class: 'sk-cart__image' }}
+                    </a>
+                  {% endif %}
+                  <div class="sk-cart__details">
+                    <a class="sk-cart__title" href="{{ item.url }}">{{ item.product.title }}</a>
+                    {% unless item.product.has_only_default_variant %}
+                      <p class="sk-cart__variant">{{ item.variant.title }}</p>
+                    {% endunless %}
+                    <a class="sk-cart__remove" href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity=0">Remove</a>
+                  </div>
+                </div>
+              </td>
+              <td class="sk-cart__price">
+                {{ item.final_price | money }}
+                {% if item.original_price > item.final_price %}
+                  <s>{{ item.original_price | money }}</s>
+                {% endif %}
+              </td>
+              <td>
+                <input type="number" name="updates[]" value="{{ item.quantity }}" min="1"
+                       class="sk-cart__input" aria-label="Quantity for {{ item.product.title | escape }}">
+              </td>
+              <td>{{ item.final_line_price | money }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="sk-cart__summary">
+        <p class="sk-cart__subtotal">Subtotal: <strong>{{ cart.total_price | money }}</strong></p>
+        <p class="sk-cart__note">Shipping is calculated at checkout.</p>
+        <div class="sk-cart__actions">
+          <button type="submit" name="update" class="sk-button sk-button--secondary">Update</button>
+          <button type="submit" name="checkout" class="sk-button">Checkout</button>
+        </div>
+      </div>
+    </form>
+  {% endif %}
+</section>
+
+{% stylesheet %}
+  .sk-cart {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 2rem var(--page-margin);
+  }
+  .sk-cart__empty {
+    text-align: center;
+    padding: 3rem 0;
+  }
+  .sk-cart__table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .sk-cart__table th,
+  .sk-cart__table td {
+    padding: 1rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    vertical-align: top;
+  }
+  .sk-cart__product {
+    display: flex;
+    gap: 1rem;
+  }
+  .sk-cart__image {
+    display: block;
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  .sk-cart__details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .sk-cart__title {
+    color: inherit;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .sk-cart__variant {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.7;
+  }
+  .sk-cart__remove {
+    font-size: 0.9rem;
+    color: inherit;
+    text-decoration: underline;
+  }
+  .sk-cart__input {
+    width: 4rem;
+    padding: 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: var(--style-border-radius-inputs);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .sk-cart__summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+  .sk-cart__summary p {
+    margin: 0;
+  }
+  .sk-cart__subtotal {
+    font-size: 1.25rem;
+  }
+  .sk-cart__note {
+    font-size: 0.9rem;
+    opacity: 0.7;
+  }
+  .sk-cart__actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+  .sk-button--secondary {
+    background: transparent;
+    color: var(--color-text);
+    border: 1px solid currentColor;
+  }
+
+  @media (max-width: 749px) {
+    .sk-cart__table thead,
+    .sk-cart__table .sk-cart__price {
+      display: none;
+    }
+    .sk-cart__summary {
+      align-items: stretch;
+    }
+    .sk-cart__actions {
+      flex-direction: column;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Sk cart"
+}
+{% endschema %}
+
