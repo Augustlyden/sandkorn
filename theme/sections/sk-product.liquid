@@ -1,0 +1,187 @@
+{% assign current = product.selected_or_first_available_variant %}
+{% assign image = current.featured_image | default: product.featured_image %}
+
+<section class="sk-product" data-sk-product data-section-id="{{ section.id }}">
+
+  <div class="sk-product__gallery">
+    {% if image %}
+      {{ image | image_url: width: 1000 | image_tag: loading: 'eager', class: 'sk-product__image' }}
+    {% endif %}
+
+    {% if product.images.size > 1 %}
+      <div class="sk-product__thumbs">
+        {% for img in product.images limit: 5 %}
+          {{ img | image_url: width: 150 | image_tag: loading: 'lazy', class: 'sk-product__thumb' }}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="sk-product__info">
+    <h1 class="sk-product__title">{{ product.title }}</h1>
+
+    <p class="sk-product__price">
+      {{ current.price | money }}
+      {% if current.compare_at_price > current.price %}
+        <s>{{ current.compare_at_price | money }}</s>
+      {% endif %}
+    </p>
+
+    {% form 'product', product %}
+      <input type="hidden" name="id" value="{{ current.id }}">
+
+      {% unless product.has_only_default_variant %}
+        {% for option in product.options_with_values %}
+          <fieldset class="sk-product__option">
+            <legend>{{ option.name }}</legend>
+            {% for value in option.values %}
+              {% assign input_id = section.id | append: '-' | append: option.position | append: '-' | append: forloop.index %}
+              <input type="radio" id="{{ input_id }}" name="{{ option.name }}" value="{{ value | escape }}"
+                     {% if option.selected_value == value %}checked{% endif %}>
+              <label for="{{ input_id }}">{{ value }}</label>
+            {% endfor %}
+          </fieldset>
+        {% endfor %}
+      {% endunless %}
+
+      <label class="sk-product__qty">
+        Quantity
+        <input type="number" name="quantity" value="1" min="1">
+      </label>
+
+      <button type="submit" name="add" class="sk-button" {% unless current.available %}disabled{% endunless %}>
+        {% if current.available %}Add to cart{% else %}Sold out{% endif %}
+      </button>
+    {% endform %}
+
+    <div class="sk-product__description">
+      {{ product.description }}
+    </div>
+  </div>
+
+  <script type="application/json" data-variants>{{ product.variants | json }}</script>
+</section>
+
+{% stylesheet %}
+  .sk-product {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 2rem var(--page-margin);
+  }
+  .sk-product__image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 8px;
+    background: var(--color-mid);
+  }
+  .sk-product__thumbs {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .sk-product__thumb {
+    width: 4.5rem;
+    height: 4.5rem;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+  .sk-product__title,
+  .sk-product__price {
+    margin: 0 0 1rem;
+  }
+  .sk-product__option {
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+  }
+  .sk-product__option legend {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+  .sk-product__option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sk-product__option label {
+    display: inline-block;
+    margin: 0 0.5rem 0.5rem 0;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-mid);
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .sk-product__option input:checked + label {
+    background: var(--color-button);
+    color: var(--color-bg);
+  }
+  .sk-product__qty {
+    display: block;
+    margin-bottom: 1rem;
+  }
+  .sk-product__description {
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 749px) {
+    .sk-product {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  let skProductRequest = 0;
+
+  document.addEventListener('change', async (event) => {
+    const root = event.target.closest('[data-sk-product]');
+    if (!root || event.target.type !== 'radio') return;
+
+    const selected = [...root.querySelectorAll('input[type="radio"]:checked')]
+      .map((input) => input.value);
+
+    const variants = JSON.parse(root.querySelector('[data-variants]').textContent);
+    const variant = variants.find((v) => v.options.every((value, i) => value === selected[i]));
+
+    if (!variant) {
+      const button = root.querySelector('button[name="add"]');
+      button.disabled = true;
+      button.textContent = 'Unavailable';
+      return;
+    }
+
+    const requestId = ++skProductRequest;
+    const focusedId = document.activeElement.id;
+    const quantity = root.querySelector('input[name="quantity"]').value;
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('variant', variant.id);
+    history.replaceState({}, '', url);
+
+    const response = await fetch(`${url.pathname}?variant=${variant.id}&section_id=${root.dataset.sectionId}`);
+    if (!response.ok) return;
+    const html = await response.text();
+
+    if (requestId !== skProductRequest) return;
+
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const fresh = doc.querySelector('[data-sk-product]');
+    if (!fresh) return;
+    root.innerHTML = fresh.innerHTML;
+
+    root.querySelector('input[name="quantity"]').value = quantity;
+    if (focusedId) document.getElementById(focusedId)?.focus();
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Sk product"
+}
+{% endschema %}
