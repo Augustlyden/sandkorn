@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="{{ request.locale.iso_code }}">
   <head>
+    {% render 'gtm-head' %}
     {% # Inlined CSS Variables %}
     {% render 'css-variables' %}
 
@@ -32,6 +33,7 @@
   %}
 
   <body class="{{ palette }}">
+    {% render 'gtm-body' %}
     {% sections 'header-group' %}
 
     {{ content_for_layout }}

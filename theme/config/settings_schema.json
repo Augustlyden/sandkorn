@@ -27,6 +27,17 @@
     ]
   },
   {
+    "name": "Analytics",
+    "settings": [
+      {
+        "type": "text",
+        "id": "gtm_id",
+        "label": "Google Tag Manager ID",
+        "info": "Format: GTM-M2PPLVQH"
+      }
+    ]
+  },
+  {
     "name": "t:general.typography",
     "settings": [
       {
