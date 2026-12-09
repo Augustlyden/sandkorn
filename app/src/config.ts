@@ -13,3 +13,5 @@ export const config = {
   clientId: requirement("SHOPIFY_CLIENT_ID"),
   clientSecret: requirement("SHOPIFY_CLIENT_SECRET"),
 };
+
+export const API_VERSION = "2026-10";
