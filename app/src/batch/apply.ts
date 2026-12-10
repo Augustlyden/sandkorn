@@ -16,6 +16,7 @@ interface ApplyOptions {
   runId: string;
   description: string;
   action?: LogAction;
+  revertsRunId?: string;
 }
 
 function groupByProduct(changes: Change[]): Map<string, Change[]> {
@@ -39,7 +40,7 @@ function buildVariantInputs(changes: Change[]) {
 }
 
 export async function applyChanges(changes: Change[], options: ApplyOptions) {
-  const { runId, description, action = "apply" } = options;
+  const { runId, description, action = "apply", revertsRunId } = options;
   let ok = 0;
   let failed = 0;
 
@@ -72,6 +73,7 @@ export async function applyChanges(changes: Change[], options: ApplyOptions) {
           change,
           status,
           error: errorMessage,
+          revertsRunId,
         })
       );
     }

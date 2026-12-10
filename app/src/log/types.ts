@@ -13,4 +13,5 @@ export interface LogEntry {
   change: Change;
   status: LogStatus;
   error?: string;
+  revertsRunId?: string;
 }
