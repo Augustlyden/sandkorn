@@ -1,9 +1,9 @@
-export type ChangeField = "price";
+export type ChangeField = "price" | "compareAtPrice";
 
 export interface Change {
   productId: string;
   variantId: string;
   field: ChangeField;
-  oldValue: string;
-  newValue: string;
+  oldValue: string | null;
+  newValue: string | null;
 }

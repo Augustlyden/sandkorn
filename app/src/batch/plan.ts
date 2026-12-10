@@ -7,6 +7,8 @@ export function planPriceChange(products: Product[], percent: number): Change[] 
 
   for (const product of products) {
     for (const variant of product.variants) {
+      if (variant.compareAtPrice !== null) continue;
+
       const newPrice = applyPercent(variant.price, percent);
       if (newPrice === variant.price) continue;
 
@@ -16,6 +18,13 @@ export function planPriceChange(products: Product[], percent: number): Change[] 
         field: "price",
         oldValue: variant.price,
         newValue: newPrice,
+      });
+      changes.push({
+        productId: product.id,
+        variantId: variant.id,
+        field: "compareAtPrice",
+        oldValue: null,
+        newValue: variant.price,
       });
     }
   }
