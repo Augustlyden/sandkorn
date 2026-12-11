@@ -30,10 +30,16 @@ export function layout(title: string, body: string): string {
     code { font-size: 0.8rem; }
     .pager a, .pager span { margin-right: 1rem; }
     .pager .disabled { color: #aaa; }
+    form { margin: 1rem 0; }
+    td form { margin: 0; }
+    label { display: block; margin-bottom: 1rem; }
+    input, select { display: block; margin-top: 0.3rem; padding: 0.4rem; font: inherit; }
+    button { padding: 0.5rem 1rem; font: inherit; cursor: pointer; margin-right: 1rem; }
+    button.danger { background: #b3261e; color: #fff; border: 0; border-radius: 4px; }
   </style>
 </head>
 <body>
-  <nav><a href="/">Home</a><a href="/logs">Logs</a></nav>
+  <nav><a href="/">Home</a><a href="/runs">Runs</a><a href="/logs">Logs</a></nav>
   <h1>${escapeHtml(title)}</h1>
   ${body}
 </body>
