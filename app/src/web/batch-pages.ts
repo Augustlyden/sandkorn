@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { fetchProducts, type Product } from "../shopify/products.js";
 import { planPriceChange } from "../batch/plan.js";
 import { applyChanges } from "../batch/apply.js";
-import { appendLog, newLogEntry, newRunId } from "../log/logger.js";
+import { appendLog, newLogEntry, newRunId, readLogsByRun } from "../log/logger.js";
 import { csrfField } from "./csrf.js";
 import { escapeHtml, layout } from "./html.js";
 import { TAGS, describeBatch, parseBatchInput } from "./validate.js";
@@ -121,6 +121,18 @@ export async function applyBatch(req: Request, res: Response) {
   if (!/^[0-9a-f-]{36}$/.test(runId)) {
     return res.status(400).send("Invalid run id");
   }
+
+  const existing = await readLogsByRun(runId);
+  if (existing.some((e) => e.action !== "preview")) {
+    return res.status(409).send(
+      layout(
+        TITLE,
+        `<p class="error">This preview has already been applied. Start a new preview.</p>
+        <p><a href="/">Start again</a></p>`
+      )
+    );
+  }
+  
   const expected = Number(req.body.expected);
 
   const products = await fetchProducts(input.tag);

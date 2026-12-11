@@ -8,19 +8,38 @@ import { escapeHtml, formatTime, layout } from "./html.js";
 const MAX_RUNS = 50;
 
 function renderResult(run: RunSummary): string {
-  if (run.kind === "preview") return `<span class="planned">preview only, not applied</span>`;
-  const failed = run.failedRows > 0 ? ` <span class="error">${run.failedRows} failed</span>` : "";
-  const undone = run.undone ? ` <span class="planned">(undone)</span>` : "";
-  return `<span class="ok">${run.okRows} ok</span>${failed}${undone}`;
+  if (run.kind === "preview") {
+    return `<span class="planned">preview only, not applied</span>`;
+  }
+  const parts = [`<span class="ok">${run.okRows} ok</span>`];
+  if (run.failedRows > 0) {
+    parts.push(`<span class="error">${run.failedRows} failed</span>`);
+  }
+  if (run.skippedRows > 0) {
+    parts.push(`<span class="skipped">${run.skippedRows} skipped</span>`);
+  }
+  if (run.kind === "apply" && run.appliedRows > 0) {
+    if (run.remaining === 0) {
+      parts.push(`<span class="planned">(fully undone)</span>`);
+    } else if (run.remaining < run.appliedRows) {
+      parts.push(`<span class="planned">(partly undone, ${run.remaining} left)</span>`);
+    }
+  }
+  return parts.join(" ");
 }
 
 function renderAction(run: RunSummary): string {
   if (!run.canUndo) return "";
+  const partly = run.remaining < run.appliedRows;
+  const label = partly ? "Retry undo" : "Undo";
+  const question = partly
+    ? "Retry the undo for the remaining changes?"
+    : "Undo this run? The old prices will be restored in the shop.";
   return `<form method="post" action="/undo"
-      onsubmit="return confirm('Undo this run? The old prices will be restored in the shop.')">
+      onsubmit="return confirm('${question}')">
       ${csrfField()}
       <input type="hidden" name="runId" value="${escapeHtml(run.runId)}">
-      <button type="submit" class="danger">Undo</button>
+      <button type="submit" class="danger">${label}</button>
     </form>`;
 }
 
@@ -63,12 +82,17 @@ export async function undoHandler(req: Request, res: Response) {
   try {
     const result = await undoRun(runId);
     const cls = result.failed > 0 ? "error" : "ok";
+    const skippedNote =
+      result.skipped > 0
+        ? `<p class="skipped">${result.skipped} rows were skipped because the value in the shop no longer matched what this run set (changed outside the app). They are in the log and stay available for a retry.</p>`
+        : "";
     res.send(
       layout(
         "Undo done",
         `<p class="${cls}">${result.ok} products restored, ${result.failed} failed.</p>
-         <p><a href="/logs?run=${encodeURIComponent(result.undoRunId)}">View log for the undo</a></p>
-         <p><a href="/runs">Back to runs</a></p>`
+        ${skippedNote}
+        <p><a href="/logs?run=${encodeURIComponent(result.undoRunId)}">View log for the undo</a></p>
+        <p><a href="/runs">Back to runs</a></p>`
       )
     );
   } catch (err) {

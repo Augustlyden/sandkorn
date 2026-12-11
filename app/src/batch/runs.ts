@@ -1,4 +1,5 @@
 import type { LogEntry } from "../log/types.js";
+import type { Change } from "./types.js";
 
 export interface RunSummary {
   runId: string;
@@ -8,9 +9,39 @@ export interface RunSummary {
   variants: number;
   okRows: number;
   failedRows: number;
+  skippedRows: number;
+  appliedRows: number; 
+  remaining: number;   
   revertsRunId?: string;
-  undone: boolean;
   canUndo: boolean;
+}
+
+export function changeKey(change: Change): string {
+  return `${change.variantId}|${change.field}`;
+}
+
+export function restoredKeysByRun(logs: LogEntry[]): Map<string, Set<string>> {
+  const map = new Map<string, Set<string>>();
+  for (const e of logs) {
+    if (e.action === "undo" && e.status === "ok" && e.revertsRunId) {
+      const keys = map.get(e.revertsRunId) ?? new Set<string>();
+      keys.add(changeKey(e.change));
+      map.set(e.revertsRunId, keys);
+    }
+  }
+  return map;
+}
+
+export function remainingToUndo(
+  runEntries: LogEntry[],
+  restored: Set<string> | undefined
+): LogEntry[] {
+  return runEntries.filter(
+    (e) =>
+      e.action === "apply" &&
+      e.status === "ok" &&
+      !restored?.has(changeKey(e.change))
+  );
 }
 
 export function summarizeRuns(logs: LogEntry[]): RunSummary[] {
@@ -21,14 +52,9 @@ export function summarizeRuns(logs: LogEntry[]): RunSummary[] {
     groups.set(entry.runId, list);
   }
 
-  const undoneRunIds = new Set<string>();
-  for (const entry of logs) {
-    if (entry.action === "undo" && entry.status === "ok" && entry.revertsRunId) {
-      undoneRunIds.add(entry.revertsRunId);
-    }
-  }
-
+  const restored = restoredKeysByRun(logs);
   const summaries: RunSummary[] = [];
+
   for (const [runId, entries] of groups) {
     const kind = entries.some((e) => e.action === "undo")
       ? "undo"
@@ -37,21 +63,24 @@ export function summarizeRuns(logs: LogEntry[]): RunSummary[] {
         : "preview";
 
     const executed = entries.filter((e) => e.action !== "preview");
-    const okRows = executed.filter((e) => e.status === "ok").length;
-    const failedRows = executed.filter((e) => e.status === "error").length;
-    const undone = undoneRunIds.has(runId);
+    const appliedRows = entries.filter(
+      (e) => e.action === "apply" && e.status === "ok"
+    ).length;
+    const remaining = remainingToUndo(entries, restored.get(runId)).length;
 
     summaries.push({
       runId,
       kind,
-      startedAt: entries.map((e) => e.timestamp).sort()[0], // ISO strings sort correctly
+      startedAt: entries.map((e) => e.timestamp).sort()[0],
       description: entries[0].description,
       variants: new Set(entries.map((e) => e.change.variantId)).size,
-      okRows,
-      failedRows,
+      okRows: executed.filter((e) => e.status === "ok").length,
+      failedRows: executed.filter((e) => e.status === "error").length,
+      skippedRows: executed.filter((e) => e.status === "skipped").length,
+      appliedRows,
+      remaining,
       revertsRunId: entries.find((e) => e.revertsRunId)?.revertsRunId,
-      undone,
-      canUndo: kind === "apply" && okRows > 0 && !undone,
+      canUndo: kind === "apply" && remaining > 0,
     });
   }
 

@@ -26,6 +26,7 @@ export function layout(title: string, body: string): string {
     .ok { color: #1a7f37; }
     .error { color: #b3261e; font-weight: 600; }
     .planned { color: #666; }
+    .skipped { color: #9a6700; font-weight: 600; }
     nav a { margin-right: 1rem; }
     code { font-size: 0.8rem; }
     .pager a, .pager span { margin-right: 1rem; }
