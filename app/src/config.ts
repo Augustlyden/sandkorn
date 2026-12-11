@@ -2,16 +2,19 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-function requirement(name: string): string {
+function requireEnv(name: string): string {
   const variable = process.env[name];
   if (!variable) throw new Error(`Missing environment variable ${name} in .env`);
   return variable;
 }
 
 export const config = {
-  shop: requirement("SHOPIFY_STORE"),
-  clientId: requirement("SHOPIFY_CLIENT_ID"),
-  clientSecret: requirement("SHOPIFY_CLIENT_SECRET"),
+  store: requireEnv("SHOPIFY_STORE"),
+  clientId: requireEnv("SHOPIFY_CLIENT_ID"),
+  clientSecret: requireEnv("SHOPIFY_CLIENT_SECRET"),
+  adminUser: requireEnv("ADMIN_USER"),
+  adminPassword: requireEnv("ADMIN_PASSWORD"),
+  port: Number(process.env.PORT ?? 3000),
 };
 
 export const API_VERSION = "2026-10";
