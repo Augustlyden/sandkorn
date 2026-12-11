@@ -8,7 +8,7 @@ export async function fetchToken(): Promise<string> {
     return cache.token;
   }
 
-  const response = await fetch(`https://${config.shop}/admin/oauth/access_token`, {
+  const response = await fetch(`https://${config.store}/admin/oauth/access_token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

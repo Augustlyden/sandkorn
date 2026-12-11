@@ -8,7 +8,7 @@ export async function graphql<T>(
   const token = await fetchToken();
 
   const response = await fetch(
-    `https://${config.shop}/admin/api/${API_VERSION}/graphql.json`,
+    `https://${config.store}/admin/api/${API_VERSION}/graphql.json`,
     {
       method: "POST",
       headers: {
