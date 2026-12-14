@@ -17,7 +17,7 @@ export interface RunSummary {
 }
 
 export function changeKey(change: Change): string {
-  return `${change.variantId ?? change.productId}|${change.field}`;
+  return `${change.variantId ?? change.productId}|${change.field}|${change.locationId ?? ""}`;
 }
 
 export function restoredKeysByRun(logs: LogEntry[]): Map<string, Set<string>> {

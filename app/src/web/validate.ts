@@ -1,8 +1,10 @@
-import type { BatchInput, TagMode } from "../batch/types.js";
+import type { BatchInput, TagMode, StockMode } from "../batch/types.js";
 
 export const TAGS = ["summer", "winter"] as const;
 
 const MODES: TagMode[] = ["add", "remove", "replace"];
+const STOCK_MODES: StockMode[] = ["set", "increase", "decrease"];
+const MAX_STOCK = 100000;
 
 const LABEL_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} _-]{0,39}$/u;
 const LABEL_RULE =
@@ -56,6 +58,19 @@ export function parseBatchInput(body: any): { input?: BatchInput; error?: string
       return { input: { kind: "productType", tag, value } };
     }
 
+    case "inventory": {
+      const mode = text(body?.mode) as StockMode;
+      if (!STOCK_MODES.includes(mode)) return { error: "Choose a valid stock action." };
+
+      const raw = text(body?.amount);
+      if (!/^\d{1,6}$/.test(raw)) return { error: "Amount must be a whole number." };
+      const amount = Number(raw);
+      if (amount > MAX_STOCK) return { error: `Amount must be at most ${MAX_STOCK}.` };
+      if (mode !== "set" && amount === 0) return { error: "Amount must be at least 1." };
+
+      return { input: { kind: "inventory", tag, mode, amount } };
+    }
+
     default:
       return { error: "Unknown type of change." };
   }
@@ -73,5 +88,9 @@ export function describeBatch(input: BatchInput): string {
       return `replace tag "${input.value}" with "${input.replacement}" on tag ${input.tag}`;
     case "productType":
       return `set product type to "${input.value}" on tag ${input.tag}`;
+    case "inventory":
+      return input.mode === "set"
+        ? `set stock to ${input.amount} on tag ${input.tag}`
+        : `${input.mode} stock by ${input.amount} on tag ${input.tag}`;
   }
 }

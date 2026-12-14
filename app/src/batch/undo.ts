@@ -10,6 +10,7 @@ import { toCents } from "./money.js";
 import { remainingToUndo, restoredKeysByRun } from "./runs.js";
 import { formatTags, parseTags, sameTagSet } from "./tags.js";
 import type { Change } from "./types.js";
+import { stockKey, getCurrentStock } from "../shopify/variants.js";
 
 export class UndoError extends Error {}
 
@@ -34,8 +35,17 @@ function mismatchText(actual: string | null, expected: string | null): string {
 function findMismatch(
   change: Change,
   liveVariants: Map<string, VariantValues>,
-  liveProducts: Map<string, ProductValues>
+  liveProducts: Map<string, ProductValues>,
+  liveStock: Map<string, number>
 ): string | undefined {
+  if (change.field === "inventory") {
+    const actual = liveStock.get(stockKey(change.inventoryItemId, change.locationId));
+    if (actual === undefined) return "stock level no longer exists in the shop";
+    return actual === Number(change.newValue)
+      ? undefined
+      : mismatchText(String(actual), change.newValue);
+  }
+
   if (change.variantId) {
     const live = liveVariants.get(change.variantId);
     if (!live) return "variant no longer exists in the shop";
@@ -85,10 +95,19 @@ async function doUndo(runId: string) {
   }
 
   const liveVariants = await getCurrentVariantValues(
-    remaining.flatMap((e) => (e.change.variantId ? [e.change.variantId] : []))
+  remaining.flatMap((e) =>
+    e.change.variantId && e.change.field !== "inventory" ? [e.change.variantId] : []
+  )
   );
   const liveProducts = await getCurrentProductValues(
     remaining.filter((e) => !e.change.variantId).map((e) => e.change.productId)
+  );
+  const liveStock = await getCurrentStock(
+    remaining.flatMap((e) =>
+      e.change.field === "inventory" && e.change.inventoryItemId
+        ? [e.change.inventoryItemId]
+        : []
+    )
   );
 
   const undoRunId = newRunId();
@@ -97,7 +116,7 @@ async function doUndo(runId: string) {
   let skipped = 0;
 
   for (const entry of remaining) {
-    const reason = findMismatch(entry.change, liveVariants, liveProducts);
+    const reason = findMismatch(entry.change, liveVariants, liveProducts, liveStock);
 
     if (reason) {
       skipped++;

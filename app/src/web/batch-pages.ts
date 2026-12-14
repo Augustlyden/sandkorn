@@ -77,6 +77,24 @@ function renderHome(error?: string, values: Values = {}): string {
         <input name="value" value="${v("value")}" required>
       </label>
       <button type="submit">Preview</button>
+    </form>
+    
+    <h2>Change stock</h2>
+    <form method="post" action="/preview">
+      ${csrfField()}
+      <input type="hidden" name="kind" value="inventory">
+      ${tagSelect(values)}
+      <label>Action
+        <select name="mode">
+          ${modeOption("set", "Set stock to")}
+          ${modeOption("increase", "Increase stock by")}
+          ${modeOption("decrease", "Decrease stock by")}
+        </select>
+      </label>
+      <label>Amount
+        <input name="amount" inputmode="numeric" value="${v("amount")}" required>
+      </label>
+      <button type="submit">Preview</button>
     </form>`;
 }
 
@@ -93,6 +111,10 @@ function hiddenFields(input: BatchInput): string {
     fields.replacement = input.replacement;
   }
   if (input.kind === "productType") fields.value = input.value;
+  if (input.kind === "inventory") {
+    fields.mode = input.mode;
+    fields.amount = input.amount;
+  }
 
   return Object.entries(fields)
     .map(([name, value]) => `<input type="hidden" name="${name}" value="${escapeHtml(value)}">`)
@@ -131,6 +153,30 @@ function renderPreviewTable(products: Product[], changes: Change[]): string {
       .join("");
     return `<table>
       <thead><tr><th>Product</th><th>Variant</th><th>Current price</th><th>New price</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table>`;
+  }
+
+  if (field === "inventory") {
+    const locationNames = new Map<string, string>();
+    for (const p of products) {
+      for (const v of p.variants) {
+        for (const s of v.stock) locationNames.set(s.locationId, s.locationName);
+      }
+    }
+    const body = rows
+      .map(
+        (c) => `<tr>
+          <td>${escapeHtml(productTitles.get(c.productId))}</td>
+          <td>${escapeHtml(variantTitles.get(c.variantId ?? ""))}</td>
+          <td>${escapeHtml(locationNames.get(c.locationId ?? ""))}</td>
+          <td>${escapeHtml(c.oldValue)}</td>
+          <td>${escapeHtml(c.newValue)}</td>
+        </tr>`
+      )
+      .join("");
+    return `<table>
+      <thead><tr><th>Product</th><th>Variant</th><th>Location</th><th>Current stock</th><th>New stock</th></tr></thead>
       <tbody>${body}</tbody>
     </table>`;
   }
