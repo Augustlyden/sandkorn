@@ -17,7 +17,7 @@ export interface RunSummary {
 }
 
 export function changeKey(change: Change): string {
-  return `${change.variantId}|${change.field}`;
+  return `${change.variantId ?? change.productId}|${change.field}`;
 }
 
 export function restoredKeysByRun(logs: LogEntry[]): Map<string, Set<string>> {
@@ -73,7 +73,7 @@ export function summarizeRuns(logs: LogEntry[]): RunSummary[] {
       kind,
       startedAt: entries.map((e) => e.timestamp).sort()[0],
       description: entries[0].description,
-      variants: new Set(entries.map((e) => e.change.variantId)).size,
+      variants: new Set(entries.map((e) => e.change.variantId ?? e.change.productId)).size,
       okRows: executed.filter((e) => e.status === "ok").length,
       failedRows: executed.filter((e) => e.status === "error").length,
       skippedRows: executed.filter((e) => e.status === "skipped").length,

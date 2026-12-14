@@ -1,8 +1,14 @@
 import { appendLog, newLogEntry, newRunId, readLogs } from "../log/logger.js";
-import { getCurrentVariantValues } from "../shopify/variants.js";
+import {
+  getCurrentProductValues,
+  getCurrentVariantValues,
+  type ProductValues,
+  type VariantValues,
+} from "../shopify/variants.js";
 import { applyChanges } from "./apply.js";
 import { toCents } from "./money.js";
 import { remainingToUndo, restoredKeysByRun } from "./runs.js";
+import { formatTags, parseTags, sameTagSet } from "./tags.js";
 import type { Change } from "./types.js";
 
 export class UndoError extends Error {}
@@ -18,6 +24,38 @@ function reversed(change: Change): Change {
   return { ...change, oldValue: change.newValue, newValue: change.oldValue };
 }
 
+function mismatchText(actual: string | null, expected: string | null): string {
+  return (
+    `current value "${actual ?? "none"}" differs from the value this run set ` +
+    `("${expected ?? "none"}"); changed outside the app`
+  );
+}
+
+function findMismatch(
+  change: Change,
+  liveVariants: Map<string, VariantValues>,
+  liveProducts: Map<string, ProductValues>
+): string | undefined {
+  if (change.variantId) {
+    const live = liveVariants.get(change.variantId);
+    if (!live) return "variant no longer exists in the shop";
+    const actual = change.field === "compareAtPrice" ? live.compareAtPrice : live.price;
+    return sameMoney(actual, change.newValue) ? undefined : mismatchText(actual, change.newValue);
+  }
+
+  const live = liveProducts.get(change.productId);
+  if (!live) return "product no longer exists in the shop";
+
+  if (change.field === "tags") {
+    return sameTagSet(live.tags, parseTags(change.newValue))
+      ? undefined
+      : mismatchText(formatTags(live.tags), change.newValue);
+  }
+  return live.productType === (change.newValue ?? "")
+    ? undefined
+    : mismatchText(live.productType, change.newValue);
+}
+
 export async function undoRun(runId: string) {
   if (inProgress.has(runId)) {
     throw new UndoError("An undo of this run is already in progress");
@@ -31,7 +69,7 @@ export async function undoRun(runId: string) {
 }
 
 async function doUndo(runId: string) {
-  const logs = await readLogs(); // newest first, so changes are undone in reverse order
+  const logs = await readLogs(); 
   const runEntries = logs.filter((e) => e.runId === runId);
 
   if (runEntries.length === 0) {
@@ -46,8 +84,11 @@ async function doUndo(runId: string) {
     throw new UndoError(`Run ${runId} has already been fully undone`);
   }
 
-  const current = await getCurrentVariantValues(
-    remaining.map((e) => e.change.variantId)
+  const liveVariants = await getCurrentVariantValues(
+    remaining.flatMap((e) => (e.change.variantId ? [e.change.variantId] : []))
+  );
+  const liveProducts = await getCurrentProductValues(
+    remaining.filter((e) => !e.change.variantId).map((e) => e.change.productId)
   );
 
   const undoRunId = newRunId();
@@ -56,19 +97,7 @@ async function doUndo(runId: string) {
   let skipped = 0;
 
   for (const entry of remaining) {
-    const live = current.get(entry.change.variantId);
-    let reason: string | undefined;
-
-    if (!live) {
-      reason = "variant no longer exists in the shop";
-    } else {
-      const actual = live[entry.change.field];
-      if (!sameMoney(actual, entry.change.newValue)) {
-        reason =
-          `current value ${actual ?? "none"} differs from the value this run set ` +
-          `(${entry.change.newValue ?? "none"}); changed outside the app`;
-      }
-    }
+    const reason = findMismatch(entry.change, liveVariants, liveProducts);
 
     if (reason) {
       skipped++;
