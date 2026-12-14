@@ -64,3 +64,46 @@ export async function getCurrentProductValues(
   );
   return new Map(nodes.map((n) => [n.id, { tags: n.tags, productType: n.productType }]));
 }
+
+export function stockKey(inventoryItemId?: string, locationId?: string): string {
+  return `${inventoryItemId}|${locationId}`;
+}
+
+const CURRENT_STOCK_QUERY = `
+  query CurrentStock($ids: [ID!]!) {
+    nodes(ids: $ids) {
+      ... on InventoryItem {
+        id
+        inventoryLevels(first: 5) {
+          nodes {
+            location { id }
+            quantities(names: ["available"]) { name quantity }
+          }
+        }
+      }
+    }
+  }
+`;
+
+export async function getCurrentStock(
+  inventoryItemIds: string[]
+): Promise<Map<string, number>> {
+  const items = await fetchNodes<{
+    id: string;
+    inventoryLevels: {
+      nodes: Array<{
+        location: { id: string };
+        quantities: Array<{ name: string; quantity: number }>;
+      }>;
+    };
+  }>(CURRENT_STOCK_QUERY, inventoryItemIds);
+
+  const stock = new Map<string, number>();
+  for (const item of items) {
+    for (const level of item.inventoryLevels.nodes) {
+      const available = level.quantities.find((q) => q.name === "available");
+      if (available) stock.set(stockKey(item.id, level.location.id), available.quantity);
+    }
+  }
+  return stock;
+}

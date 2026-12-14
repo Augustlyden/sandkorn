@@ -3,6 +3,7 @@ import { appendLog, newLogEntry } from "../log/logger.js";
 import type { LogAction, LogStatus } from "../log/types.js";
 import { parseTags } from "./tags.js";
 import type { Change } from "./types.js";
+import { randomUUID } from "node:crypto";
 
 const UPDATE_VARIANTS_MUTATION = `
   mutation UpdateVariants($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
@@ -85,6 +86,31 @@ async function send(
   }
 }
 
+function setInventoryMutation(idempotencyKey: string): string {
+  return `
+    mutation SetInventory($input: InventorySetQuantitiesInput!) {
+      inventorySetQuantities(input: $input) @idempotent(key: "${idempotencyKey}") {
+        inventoryAdjustmentGroup { id }
+        userErrors { field message }
+      }
+    }
+  `;
+}
+
+function buildInventoryInput(changes: Change[]) {
+  return {
+    name: "available",
+    reason: "correction",
+    quantities: changes.map((c) => ({
+      inventoryItemId: c.inventoryItemId,
+      locationId: c.locationId,
+      quantity: Number(c.newValue),
+      // Shopify only writes if the shop still holds this value
+      changeFromQuantity: Number(c.oldValue),
+    })),
+  };
+}
+
 export async function applyChanges(changes: Change[], options: ApplyOptions) {
   const { runId, description, action = "apply", revertsRunId } = options;
   let ok = 0;
@@ -93,7 +119,9 @@ export async function applyChanges(changes: Change[], options: ApplyOptions) {
   for (const [productId, productChanges] of groupByProduct(changes)) {
     const parts: Array<{ changes: Change[]; outcome: Outcome }> = [];
 
-    const variantChanges = productChanges.filter(isVariantChange);
+    const variantChanges = productChanges.filter(
+      (c) => c.field === "price" || c.field === "compareAtPrice"
+    );
     if (variantChanges.length > 0) {
       parts.push({
         changes: variantChanges,
@@ -105,7 +133,21 @@ export async function applyChanges(changes: Change[], options: ApplyOptions) {
       });
     }
 
-    const productFieldChanges = productChanges.filter((c) => !isVariantChange(c));
+    const inventoryChanges = productChanges.filter((c) => c.field === "inventory");
+    if (inventoryChanges.length > 0) {
+      parts.push({
+        changes: inventoryChanges,
+        outcome: await send(
+          setInventoryMutation(randomUUID()),
+          { input: buildInventoryInput(inventoryChanges) },
+          "inventorySetQuantities"
+        ),
+      });
+    }
+
+    const productFieldChanges = productChanges.filter(
+      (c) => c.field === "tags" || c.field === "productType"
+    );
     if (productFieldChanges.length > 0) {
       parts.push({
         changes: productFieldChanges,

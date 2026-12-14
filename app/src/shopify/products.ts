@@ -16,6 +16,22 @@ export interface Product {
   variants: Variant[];
 }
 
+export interface StockLevel {
+  locationId: string;
+  locationName: string;
+  available: number;
+}
+
+export interface Variant {
+  id: string;
+  title: string;
+  price: string;
+  compareAtPrice: string | null;
+  inventoryItemId: string;
+  tracked: boolean;
+  stock: StockLevel[];
+}
+
 const QUERY = `
   query Products($filter: String) {
     products(first: 50, query: $filter) {
@@ -30,7 +46,16 @@ const QUERY = `
             title
             price
             compareAtPrice
-            inventoryItem { id }
+            inventoryItem {
+              id
+              tracked
+              inventoryLevels(first: 5) {
+                nodes {
+                  location { id name }
+                  quantities(names: ["available"]) { name quantity }
+                }
+              }
+            }
           }
         }
       }
@@ -52,6 +77,17 @@ export async function fetchProducts(tag?: string): Promise<Product[]> {
       price: v.price,
       compareAtPrice: v.compareAtPrice,
       inventoryItemId: v.inventoryItem.id,
-    })),
+        tracked: v.inventoryItem.tracked,
+        stock: v.inventoryItem.inventoryLevels.nodes.flatMap((level: any) => {
+          const available = level.quantities.find((q: any) => q.name === "available");
+          return available
+            ? [{
+                locationId: level.location.id,
+                locationName: level.location.name,
+                available: available.quantity,
+              }]
+            : [];
+        }),
+    })),  
   }));
 }

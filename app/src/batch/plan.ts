@@ -1,5 +1,5 @@
 import type { Product } from "../shopify/products.js";
-import type { BatchInput, Change, TagMode } from "./types.js";
+import type { BatchInput, Change, StockMode, TagMode } from "./types.js";
 import { applyPercent } from "./money.js";
 import { addTag, formatTags, hasTag, removeTag, sameTagSet } from "./tags.js";
 
@@ -87,5 +87,48 @@ export function planBatch(products: Product[], input: BatchInput): Change[] {
       return planTagChange(products, input.mode, input.value, input.replacement);
     case "productType":
       return planProductTypeChange(products, input.value);
+    case "inventory":
+      return planInventoryChange(products, input.mode, input.amount);
   }
+}
+
+function applyStock(current: number, mode: StockMode, amount: number): number {
+  switch (mode) {
+    case "set":
+      return amount;
+    case "increase":
+      return current + amount;
+    case "decrease":
+      return Math.max(0, current - amount);
+  }
+}
+
+export function planInventoryChange(
+  products: Product[],
+  mode: StockMode,
+  amount: number
+): Change[] {
+  const changes: Change[] = [];
+
+  for (const product of products) {
+    for (const variant of product.variants) {
+      if (!variant.tracked) continue; 
+
+      for (const level of variant.stock) {
+        const newQuantity = applyStock(level.available, mode, amount);
+        if (newQuantity === level.available) continue;
+
+        changes.push({
+          productId: product.id,
+          variantId: variant.id,
+          field: "inventory",
+          oldValue: String(level.available),
+          newValue: String(newQuantity),
+          inventoryItemId: variant.inventoryItemId,
+          locationId: level.locationId,
+        });
+      }
+    }
+  }
+  return changes;
 }
