@@ -59,7 +59,7 @@ export async function showLogs(req: Request, res: Response) {
         <td>${escapeHtml(e.action)}</td>
         <td class="${escapeHtml(e.status)}">${escapeHtml(e.status)}</td>
         <td>${escapeHtml(e.description)}</td>
-        <td><code>${escapeHtml(e.change.variantId.split("/").pop())}</code></td>
+        <td><code>${escapeHtml((e.change.variantId ?? e.change.productId).split("/").pop())}</code></td>
         <td>${escapeHtml(e.change.field)}</td>
         <td>${escapeHtml(e.change.oldValue ?? "–")} → ${escapeHtml(e.change.newValue ?? "–")}</td>
         <td>${escapeHtml(e.error ?? "")}</td>
@@ -74,7 +74,7 @@ export async function showLogs(req: Request, res: Response) {
        <table>
         <thead><tr>
           <th>Time</th><th>Run</th><th>Action</th><th>Status</th>
-          <th>Description</th><th>Variant</th><th>Field</th><th>Change</th><th>Error</th>
+          <th>Description</th><th>Target</th><th>Field</th><th>Change</th><th>Error</th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>

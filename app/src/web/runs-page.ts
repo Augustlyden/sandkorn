@@ -34,7 +34,7 @@ function renderAction(run: RunSummary): string {
   const label = partly ? "Retry undo" : "Undo";
   const question = partly
     ? "Retry the undo for the remaining changes?"
-    : "Undo this run? The old prices will be restored in the shop.";
+    : "Undo this run? The changes it made will be reverted in the shop.";
   return `<form method="post" action="/undo"
       onsubmit="return confirm('${question}')">
       ${csrfField()}
@@ -64,7 +64,7 @@ export async function showRuns(_req: Request, res: Response) {
     ? `<table>
         <thead><tr>
           <th>Started</th><th>Run</th><th>Type</th><th>Description</th>
-          <th>Variants</th><th>Result</th><th></th>
+          <th>Items</th><th>Result</th><th></th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>`

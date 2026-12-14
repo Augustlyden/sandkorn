@@ -12,7 +12,7 @@ export interface Product {
   id: string;
   title: string;
   tags: string[];
-  type: string;
+  productType: string;
   variants: Variant[];
 }
 
@@ -45,7 +45,7 @@ export async function fetchProducts(tag?: string): Promise<Product[]> {
     id: p.id,
     title: p.title,
     tags: p.tags,
-    type: p.productType,
+    productType: p.productType,
     variants: p.variants.nodes.map((v: any): Variant => ({
       id: v.id,
       title: v.title,
