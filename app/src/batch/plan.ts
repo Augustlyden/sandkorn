@@ -1,6 +1,7 @@
 import type { Product } from "../shopify/products.js";
-import type { Change } from "./types.js";
+import type { BatchInput, Change, TagMode } from "./types.js";
 import { applyPercent } from "./money.js";
+import { addTag, formatTags, hasTag, removeTag, sameTagSet } from "./tags.js";
 
 export function planPriceChange(products: Product[], percent: number): Change[] {
   const changes: Change[] = [];
@@ -30,4 +31,61 @@ export function planPriceChange(products: Product[], percent: number): Change[] 
   }
 
   return changes;
+}
+
+export function planTagChange(
+  products: Product[],
+  mode: TagMode,
+  value: string,
+  replacement: string
+): Change[] {
+  const changes: Change[] = [];
+
+  for (const product of products) {
+    let newTags = product.tags;
+    if (mode === "add") {
+      newTags = addTag(newTags, value);
+    } else if (mode === "remove") {
+      newTags = removeTag(newTags, value);
+    } else if (hasTag(newTags, value)) {
+      newTags = addTag(removeTag(newTags, value), replacement);
+    }
+
+    if (sameTagSet(newTags, product.tags)) continue; 
+
+    changes.push({
+      productId: product.id,
+      variantId: null,
+      field: "tags",
+      oldValue: formatTags(product.tags),
+      newValue: formatTags(newTags),
+    });
+  }
+  return changes;
+}
+
+export function planProductTypeChange(products: Product[], value: string): Change[] {
+  const changes: Change[] = [];
+  for (const product of products) {
+    if (product.productType === value) continue;
+    changes.push({
+      productId: product.id,
+      variantId: null,
+      field: "productType",
+      oldValue: product.productType,
+      newValue: value,
+    });
+  }
+  return changes;
+}
+
+export function planBatch(products: Product[], input: BatchInput): Change[] {
+  switch (input.kind) {
+    case "price":
+      return planPriceChange(products, input.percent);
+    case "tags":
+      return planTagChange(products, input.mode, input.value, input.replacement);
+    case "productType":
+      return planProductTypeChange(products, input.value);
+  }
 }
