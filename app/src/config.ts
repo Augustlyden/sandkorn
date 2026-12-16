@@ -15,6 +15,7 @@ export const config = {
   adminUser: requireEnv("ADMIN_USER"),
   adminPassword: requireEnv("ADMIN_PASSWORD"),
   port: Number(process.env.PORT ?? 3000),
+  databaseUrl: requireEnv("DATABASE_URL"),
 };
 
 export const API_VERSION = "2026-10";

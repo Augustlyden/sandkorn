@@ -1,8 +1,11 @@
-import { randomBytes } from "node:crypto";
+import { createHmac } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
+import { config } from "../config.js";
 import { safeEqual } from "./auth.js";
 
-const CSRF_TOKEN = randomBytes(32).toString("hex");
+const CSRF_TOKEN = createHmac("sha256", config.adminPassword)
+  .update("csrf-token")
+  .digest("hex");
 
 export function csrfField(): string {
   return `<input type="hidden" name="csrf" value="${CSRF_TOKEN}">`;
