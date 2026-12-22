@@ -83,5 +83,5 @@ Temat: `cd theme && shopify theme dev --store=sandkorn-maeb3pes.myshopify.com`
 
 - Gratisnivåer: Neon väcker databasen vid första anropet, och Vercel Hobby kan pausas om kvoten överskrids.
 - Låset mot samtidig ångring finns bara i minnet per serverinstans.
-- Spårning av köp (purchase) och samtyckeshantering (cookies) är inte implementerade.
+- Spårning av köp (purchase) är inte implementerade.
 - Förhandsvisningar loggas också, och markeras som `preview`.
